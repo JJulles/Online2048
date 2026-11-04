@@ -75,7 +75,7 @@
 </template>
 
 <script setup>
-import {ref, onMounted, onUnmounted} from 'vue'
+import {onMounted, onUnmounted, ref} from 'vue'
 import GameGrid from "@/components/GameGrid.vue";
 import BackgroundEffect from "@/components/BackgroundEffect.vue";
 import Leaderboard from "@/components/Leaderboard.vue";
@@ -94,10 +94,10 @@ const current_leaderboard = ref([])
 
 const player_pseudo=ref('')
 
-// API /api/solo/get_grid
+// API /api/solo/grid
 async function update_grid() {
   try {
-    const response = await fetch('/api/solo/get_grid')
+    const response = await fetch('/api/solo/grid')
     const data = await response.json()
 
     // Update all tiles based on the grid returned
@@ -109,10 +109,10 @@ async function update_grid() {
   }
 }
 
-// API /api/solo/get_score
+// API /api/solo/score
 async function update_score() {
   try {
-    const response = await fetch('/api/solo/get_score')
+    const response = await fetch('/api/solo/score')
     const data = await response.json()
 
     // Update all tiles based on the grid returned
@@ -155,7 +155,7 @@ async function move_api_request(dir) {
     })
     const data = await response.json()
 
-    // i.e data={'has_moved': true, 'game_ended':false, 'has_won':true}
+    // i.e. data={'has_moved': true, 'game_ended':false, 'has_won':true}
     if(data.game_ended){
       game_new_state(data.game_ended,data.has_won)
     }
@@ -206,11 +206,10 @@ async function save_score() {
   }
 }
 
+// API /api/solo/leaderboard
 async function update_leaderboard() {
-  const response = await fetch('/api/solo/get_leaderboard');
-  const data = await response.json();
-
-  current_leaderboard.value = data;
+  const response = await fetch('/api/solo/leaderboard');
+  current_leaderboard.value = await response.json();
 }
 
 // API /api/solo/game_reset

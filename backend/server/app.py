@@ -27,12 +27,12 @@ def solo_init():
     game = Arcade2048()
     return jsonify({'message': 'Initialisation de la partie solo'})
 
-@app.route('/api/solo/get_grid', methods=['GET'])
+@app.route('/api/solo/grid', methods=['GET'])
 def get_grid():
     global game
     return game.get_grid()
 
-@app.route('/api/solo/get_score', methods=['GET'])
+@app.route('/api/solo/score', methods=['GET'])
 def get_score():
     global game
     score = game.get_score()
@@ -76,7 +76,7 @@ def solo_save_score_update_leaderboard():
         return jsonify({'success': True}), 200
     return jsonify({'success': False}), 400
 
-@app.route('/api/solo/get_leaderboard', methods=['GET'])
+@app.route('/api/solo/leaderboard', methods=['GET'])
 def get_leaderboard():
     global game
     return game.get_leaderboard()
