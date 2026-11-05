@@ -1,0 +1,37 @@
+summary: Save the player's score & update the leaderboard
+description: Reçoit le pseudo du joueur et son score final pour l'ajouter au leaderboard s'il est valide.
+parameters:
+  - name: body
+    in: body
+    required: true
+    schema:
+      type: object
+      required:
+        - pseudo
+        - score
+      properties:
+        pseudo:
+          type: string
+          description: Player's pseudo
+          example: "Player123"
+        score:
+          type: integer
+          description: Final score of the player
+          example: 2048
+responses:
+  200:
+    description: Successfully added score to the leaderboard.
+    schema:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+  400:
+    description: Save failed (invalid data or internal error).
+    schema:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false

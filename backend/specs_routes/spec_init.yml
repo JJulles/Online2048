@@ -1,0 +1,13 @@
+summary: Create an instance of the game
+description: Instancies an object with the Game class and store it into the list of game.
+responses:
+  200:
+    description: Successfully instanced the Game.
+    schema:
+      type: array
+      items:
+        type: string
+        description: The message proving the good initialization.
+        example: {'message':"Initialization of the game succeed"}
+  500:
+    description: Internal server error while fetching the leaderboard.

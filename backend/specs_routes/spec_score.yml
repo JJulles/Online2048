@@ -1,0 +1,13 @@
+summary: Get the score of the current game
+description: Retrieve the score from the game's instance to update it.
+responses:
+  200:
+    description: Successfully retrieved the score.
+    schema:
+      type: array
+      items:
+        type: integer
+        description: The current game's score.
+        example: {'score':1024}
+  500:
+    description: Internal server error while fetching the leaderboard.

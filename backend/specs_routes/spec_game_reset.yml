@@ -1,0 +1,13 @@
+summary: Reset the game to play again
+description: Reinitialize the grid, empty the score to have a fresh new game.
+responses:
+  200:
+    description: Successfully reset the game.
+    schema:
+      type: array
+      items:
+        type: boolean
+        description: Response if the game have successfully been reset.
+        example: {'is_reset':True}
+  500:
+    description: Internal server error while resetting the game.

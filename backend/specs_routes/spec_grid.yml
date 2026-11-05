@@ -1,0 +1,30 @@
+summary: Get the current game's grid
+description: Retrieves the grid of the game with all values.
+responses:
+  200:
+    description: Successfully retrieved the grid array.
+    schema:
+      type: array
+      items:
+        type: array
+        description: A list of four value representing a row of the grid.
+        items:
+          - type: integer
+            description: A value
+            example: 0
+          - type: integer
+            description: A value
+            example: 2
+          - type: integer
+            description: A value
+            example: 4
+          - type: integer
+            description: A value
+            example: 16
+      example:
+        - [0, 0, 0, 0]
+        - [0, 2048, 2048, 0]
+        - [0, 2048, 2048, 0]
+        - [0, 0, 0, 0]
+  500:
+    description: Internal server error while fetching the grid.

@@ -1,0 +1,13 @@
+summary: Check if the backend is responding
+description: Ping the backend server to check if it's up
+responses:
+  200:
+    description: Returns a message.
+    schema:
+      type: array
+      items:
+        type: string
+        description: Message saying `ready`.
+        example: {'message':'ready'}
+  500:
+    description: Internal server error while fetching the leaderboard.
