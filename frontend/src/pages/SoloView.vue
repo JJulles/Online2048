@@ -6,7 +6,7 @@
     <p v-if="backend_status.valueOf()==='down'" class="mt-2 text-gray-700">Impossible de lancer la partie</p>
   </div>
 
-  <div class="flex flex-col-reverse  lg:flex-row">
+  <div class="flex flex-col-reverse lg:flex-row">
     <div class="lg:w-1/3 flex flex-col bg-white dark:bg-gray-900">
       <div class="flex justify-center sm:text-lg md:text-xl lg:text-2xl dark:text-white mt-2 xl:mt-5">
         <p>Leaderboard</p>
@@ -19,7 +19,7 @@
         <div class="mt-1 xl:mt-4"
            :class="{'opacity-20':is_paused.valueOf()||(game_won.valueOf()&&!game_continue_after_won.valueOf())||game_lose.valueOf()}"
         >
-          <GameGrid v-if="backend_status.valueOf()==='ready'" :grid="game_grid"/>
+          <GameGrid v-if="backend_status.valueOf()==='Solo ready'" :grid="game_grid"/>
         </div>
       </div>
 
@@ -67,7 +67,7 @@
 
     <div class="flex flex-col items-center text-black bg-white dark:bg-gray-900 dark:text-white lg:w-1/3 xl:mt-5">
       <span class="sm:text-lg md:text-xl lg:text-2xl">Score</span>
-      <span class="sm:text-lg md:text-xl lg:text-2xl xl:text-3xl xl:mt-5">{{game_score.valueOf()}}</span>
+      <span class="sm:text-lg md:text-xl lg:text-2xl xl:text-3xl xl:mt-5">{{game_score}}</span>
     </div>
   </div>
 
@@ -75,7 +75,7 @@
 </template>
 
 <script setup>
-import {ref, onMounted, onUnmounted} from 'vue'
+import {onMounted, onUnmounted, ref} from 'vue'
 import GameGrid from "@/components/GameGrid.vue";
 import BackgroundEffect from "@/components/BackgroundEffect.vue";
 import Leaderboard from "@/components/Leaderboard.vue";
@@ -94,31 +94,38 @@ const current_leaderboard = ref([])
 
 const player_pseudo=ref('')
 
-// API /api/solo/get_grid
-async function update_grid() {
-  try {
-    const response = await fetch('/api/solo/get_grid')
-    const data = await response.json()
+const player_uuid=ref('');
 
-    // Update all tiles based on the grid returned
-    game_grid.value=data;
+// API /api/solo/init_game
+async function init_game(){
+
+  try {
+    const response = await fetch('/api/solo/init')
+    const data = await response.json()
+    if(data.message==="success"){
+      is_initiated.value = true
+      player_uuid.value = data.player_uuid
+    }
+
     return data;
-    // backend_status.value = data.grid
+  } catch (error) {
+    message.value = "Erreur de connexion au backend"
+  }
+}
+
+function update_grid(grid) {
+  try {
+    // Update all tiles based on the grid returned
+    game_grid.value=grid;
   } catch (error) {
     message.value = "Update error"
   }
 }
 
-// API /api/solo/get_score
-async function update_score() {
+function update_score(score) {
   try {
-    const response = await fetch('/api/solo/get_score')
-    const data = await response.json()
-
     // Update all tiles based on the grid returned
-    game_score.value=data.score;
-    return data;
-    // backend_status.value = data.grid
+    game_score.value=score;
   } catch (error) {
     message.value = "Update error"
   }
@@ -130,22 +137,19 @@ async function move_api_request(dir) {
 
   // If the game is not initialized yet
   if(!is_initiated.value){
-    // Initiate the game
-    try {
-      const response = await fetch('/api/solo/init')
-      const data = await response.json()
-      is_initiated.value = data.boolean
-    } catch (error) {
-      message.value = "Erreur de connexion au backend"
-    }
-    is_initiated.value=true;
-    return
+    return await init_game();
   }
-
   // -------------
   // If the game has started
   try {
-    const response = await fetch('/api/solo/move', {
+    const player_uuid_value = player_uuid.value;
+
+    if (!player_uuid_value) {
+      message.value = "Missing game instance ID"
+      return
+    }
+
+    const response = await fetch(`/api/solo/${encodeURIComponent(player_uuid_value)}/move`, {
       method: 'POST',
       headers: {
         'Accept': 'application/json',
@@ -155,13 +159,15 @@ async function move_api_request(dir) {
     })
     const data = await response.json()
 
-    // i.e data={'has_moved': true, 'game_ended':false, 'has_won':true}
+    // i.e. data={'has_moved': true, 'game_ended':false, 'has_won':true}
     if(data.game_ended){
       game_new_state(data.game_ended,data.has_won)
     }
     if(data.has_won){
       game_new_state(data.game_ended,data.has_won)
     }
+
+    return data;
   } catch (error) {
     message.value = "Erreur du move up"
   }
@@ -184,9 +190,11 @@ function game_continue(){
 
 // API /api/solo/save_score
 async function save_score() {
+  const player_uuid_value = player_uuid.value;
+
   if(player_pseudo.value.length>0){
     try {
-      const response = await fetch('/api/solo/save_score', {
+      const response = await fetch(`/api/solo/save_score`, {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
@@ -206,21 +214,23 @@ async function save_score() {
   }
 }
 
+// API /api/solo/leaderboard
 async function update_leaderboard() {
-  const response = await fetch('/api/solo/get_leaderboard');
-  const data = await response.json();
-
-  current_leaderboard.value = data;
+  const response = await fetch('/api/solo/leaderboard');
+  current_leaderboard.value = await response.json();
 }
 
 // API /api/solo/game_reset
 async function game_reset() {
   try {
-    const response = await fetch('/api/solo/game_reset')
+    const player_uuid_value = player_uuid.value;
+
+    const response = await fetch(`/api/solo/${encodeURIComponent(player_uuid_value)}/game_reset`);
     const data = await response.json()
+
     if(data.is_reset===true){
-      await update_grid()
-      await update_score()
+      update_grid(data.grid)
+      update_score(data.score)
       is_paused.value=false;
       game_won.value=false;
       game_lose.value=false;
@@ -247,33 +257,39 @@ const handleKeyDown = async (event) => {
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)){
     event.preventDefault()
   }
+  let response;
+  let result_data;
 
   switch (event.key){
     // --------------
     //     Moves
     // --------------
     case 'ArrowUp':
-      move_response.value = move_api_request('up');
-      await update_grid();
-      await update_score();
+      response = await move_api_request('up');
+      result_data = await response;
+      update_grid(result_data.grid);
+      update_score(result_data.score);
       break;
 
     case 'ArrowDown':
-      move_response.value = move_api_request('down');
-      await update_grid();
-      await update_score();
+      response = await move_api_request('down');
+      result_data = await response;
+      update_grid(result_data.grid);
+      update_score(result_data.score);
       break;
 
     case 'ArrowLeft':
-      move_response.value = move_api_request('left');
-      await update_grid();
-      await update_score();
+      response = await move_api_request('left');
+      result_data = await response;
+      update_grid(result_data.grid);
+      update_score(result_data.score);
       break;
 
     case 'ArrowRight':
-      move_response.value = move_api_request('right');
-      await update_grid();
-      await update_score();
+      response = await move_api_request('right');
+      result_data = await response;
+      update_grid(result_data.grid);
+      update_score(result_data.score);
       break;
 
     // --------------
@@ -289,11 +305,41 @@ const handleKeyDown = async (event) => {
   }
 }
 
-// API /api/solo/is_ready
+async function deleteInst() {
+  try {
+    const player_uuid_value = player_uuid.value;
+    if (!player_uuid_value) {
+      message.value = "Missing player UUID"
+      return
+    }
+
+    const response = await fetch(`/api/solo/${encodeURIComponent(player_uuid_value)}/delete_instance`)
+    if (!response.ok) {
+      throw new Error(`HTTP error ${response.status}`)
+    }
+
+  } catch (error) {
+    message.value = "Instance deletion error"
+  }
+}
+
+function getOrCreateTabInstanceId() {
+  const key = 'game_2048_instance_id'
+  let id = sessionStorage.getItem(key)
+
+  if (!id) {
+    id = crypto.randomUUID()
+    sessionStorage.setItem(key, id)
+  }
+
+  return id
+}
+
+// API /api/solo/ready
 onMounted(async () => {
   // Check the connexion to the backend
   try {
-    const response = await fetch('/api/solo/is_ready')
+    const response = await fetch('/api/solo/ready')
     const data = await response.json()
     backend_status.value = data.message
   } catch (error) {
@@ -305,11 +351,15 @@ onMounted(async () => {
     return
   }
 
+  getOrCreateTabInstanceId()
+
   // Event listener
   window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('beforeunload', deleteInst)
 })
 
 onUnmounted(async () => {
   window.removeEventListener('keydown',handleKeyDown)
+  window.removeEventListener('beforeunload', deleteInst)
 })
 </script>

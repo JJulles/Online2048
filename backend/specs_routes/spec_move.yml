@@ -1,0 +1,58 @@
+summary: Movement of the player
+description: When a player wants to move its piece using the arrows, this request is sent
+parameters:
+  - in: path
+    name: player_uuid
+    required: true
+    schema:
+      type: string
+      minimum: 1
+    description: The UUID of the player associated with the game
+  - in: body
+    name: direction
+    required: true
+    schema:
+      type: object
+      properties:
+        direction:
+          type: string
+          example: left
+    description: The direction in which the player wants its game to move toward
+responses:
+  200:
+    description: Successfully moved the game instance.
+    schema:
+      type: object
+      properties:
+        has_moved:
+          type: boolean
+          example: true
+        has_won:
+          type: boolean
+          example: false
+        game_ended:
+          type: boolean
+          example: false
+        grid:
+          type: array
+          items:
+            type: array
+            description: A list of four value representing a row of the grid.
+            items:
+              type: integer
+          example:
+            - [ 0, 0, 0, 0 ]
+            - [ 0, 2, 0, 0 ]
+            - [ 0, 0, 4, 0 ]
+            - [ 0, 0, 2, 16 ]
+        score:
+          type: integer
+          example: 123
+  500:
+    description: Internal server error while moving the game.
+    schema:
+      type: object
+      properties:
+        has_moved:
+          type: boolean
+          example: false

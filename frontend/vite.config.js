@@ -18,9 +18,13 @@ export default defineConfig({
     },
   },
   server: {
+    host: '0.0.0.0',
+    port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:5001',
+        // with docker `localhost` is inside the container
+        // we need to call the backend service directly
+        target: 'http://backend:5001',
         changeOrigin: true,
       }
     }

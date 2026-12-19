@@ -1,0 +1,40 @@
+summary: Save the player's score & update the leaderboard
+description: Receive the pseudo and the score through the game and add it to the global leaderboard.
+parameters:
+  - in: body
+    name: values
+    required: true
+    schema:
+      type: object
+      required:
+        - pseudo
+        - score
+      properties:
+        pseudo:
+          type: string
+          description: Player's pseudo
+          example: "Alice"
+        score:
+          type: integer
+          description: Final score of the player
+          example: 2048
+responses:
+  200:
+    description: Successfully added score to the leaderboard.
+    schema:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+  500:
+    description: Save failed (invalid data or internal error).
+    schema:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        details:
+          type: string
+          example: "ValueError: invalid literal for int() with base 10: 'abcd'"

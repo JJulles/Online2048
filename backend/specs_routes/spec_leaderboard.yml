@@ -1,0 +1,33 @@
+summary: Get the current leaderboard
+description: Retrieves the list of the top players and their scores, ordered in descending order.
+responses:
+  200:
+    description: Successfully retrieved the leaderboard list.
+    schema:
+      type: array
+      items:
+        type: array
+        description: A pair containing the player's pseudo and their score.
+        items:
+          oneOf:
+            - type: string
+              description: Player's pseudo
+              example: "Joueur123"
+            - type: integer
+              description: Player's score
+              example: 2048
+      example:
+        - ["Alice", 2048]
+        - ["Bob", 1024]
+        - ["Charlie", 512]
+  500:
+    description: Internal server error while fetching the leaderboard.
+    schema:
+      type: object
+      properties:
+        success:
+          type: string
+          example: false
+        details:
+          type: string
+          example: pass

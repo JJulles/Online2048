@@ -1,0 +1,28 @@
+summary: Create an instance of the game
+description: Instancies an object with the Game class and store it into the list of game.
+responses:
+  200:
+    description: Successfully instanced the Game.
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: success
+        grid:
+          type: array
+          example: [['0','0','0','0'],['0','0','0','0'],['0','0','0','0'],['0','0','0','0']]
+        score:
+          type: integer
+          example: 0
+        player_uuid:
+          type: string
+          example: feeda7a4-da0b-4d3e-834d-3cd1351d6c82
+  500:
+    description: Internal server error while fetching the leaderboard.
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: false

@@ -1,0 +1,27 @@
+summary: Delete a game instance
+description: Based on the player UUID given, delete a game instance when the player leave
+parameters:
+  - in: path
+    name: player_uuid
+    required: true
+    schema:
+      type: string
+      minimum: 1
+    description: The UUID of the player associated with the game
+responses:
+  200:
+    description: Successfully deleted the game instance.
+    schema:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+  500:
+    description: Internal server error while deleting the instance.
+    schema:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
