@@ -1,5 +1,6 @@
 <template>
   <!-- Flowbite component -->
+  <!-- https://flowbite-vue.com/components/jumbotron -->
   <fwb-jumbotron
     header-text="2048 Online"
     sub-text="On a tous déjà rêvé de jouer à un 2048 avec ses ami·e·s non ? Non ? Qu'importe, maintenant que tu es là, viens jouer !"
@@ -21,7 +22,7 @@
     </div>
   </fwb-jumbotron>
 
-  <BackgroundEffect amount-decoration="50" duration="5"/>
+  <BackgroundEffect amount-decoration="50" duration="5" />
 </template>
 
 <script setup>

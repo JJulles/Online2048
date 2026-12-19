@@ -6,8 +6,8 @@
   import {onMounted, onUnmounted, ref} from "vue";
 
   const props = defineProps({
-    amountDecoration:Number,
-    duration:Number
+    amountDecoration:String,
+    duration:String
   })
 
   const windowWidth = ref(0);
@@ -23,7 +23,7 @@
   function addBackgroundEffect(){
     let i=0;
 
-    while(i<props.amountDecoration){
+    while(i<Number(props.amountDecoration)){
       const img = document.createElement('img');
       const numberImg = 2**(1+Math.floor(Math.random()*(images.length-1)));
 
@@ -42,7 +42,7 @@
       img.style.width=size+'px';
       img.style.animationDelay=delay+'s';
 
-      const duration = props.duration || 5;
+      const duration = Number(props.duration) || 5;
       img.style.setProperty('--anim-duration', duration + 's');
 
       body.value.appendChild(img);
@@ -51,7 +51,7 @@
   }
 
   function removeBackgroundEffect(){
-    for(let i=0;i<props.amountDecoration;i++){
+    for(let i=0;i<Number(props.amountDecoration);i++){
       const element = document.getElementsByClassName('decoration');
       element.item(0).remove();
     }

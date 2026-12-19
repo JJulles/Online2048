@@ -1,4 +1,6 @@
 <template>
+  <!-- Flowbite component -->
+  <!-- https://flowbite-vue.com/components/footer -->
   <fwb-footer footer-type="logo" class="absolute bottom-0 w-full opacity-90 backdrop-blur-sm bg-gray-50">
     <div class="w-full max-w-(--breakpoint-xl) mx-auto p-4 md:py-8">
       <div class="sm:flex sm:items-center sm:justify-between">
