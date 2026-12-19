@@ -1,11 +1,14 @@
 import random
 from piece import Piece
 
-def same_grid(g1, g2):
+
+def same_grid(g1:list[list[Piece]], g2:list[list[Piece]]) -> bool:
     """
-    Fonction servant à comparer deux grilles de valeurs
-    En entrée: g1(list), g2(list)
-    En sortie: Boolean
+    Function comparing two grid based on their values
+
+    :param g1: List[List[Piece]]
+    :param g2: List[List[Piece]]
+    :return: Boolean
     """
     if len(g1) != len(g2):
         return False
@@ -17,21 +20,22 @@ def same_grid(g1, g2):
     return True
 
 
-def more_moves(grid):
+def more_moves(grid:list[list[Piece]]) -> bool:
     """
-    Fonction servant à vérifier si on peut faire d'autres mouvements
-    En entrée: grid(list)
-    En sortie: Boolean
+    Function checking if a movement is still available through the grid, based on 2048 movement
+
+    :param grid: List[List[Piece]], grid we want to check
+    :return: Boolean
     """
     move = False
-    # Lineaire
+    # Horizontal
     for i in range(len(grid)):
         for k in range(len(grid)-1):
             if (grid[i][k].value == grid[i][k+1].value
                     or grid[i][k].value == 0 or grid[i][k+1].value==0):
                 move = True
 
-    # Verticale
+    # Vertical
     for j in range(len(grid[0])):
         for k in range(len(grid[0]) - 1):
             if (grid[k][j].value == grid[k+1][j].value
@@ -40,11 +44,12 @@ def more_moves(grid):
     return move
 
 
-def full(grid):
+def full(grid:list[list[Piece]]) -> bool:
     """
-    Fonction servant à vérifier si la grille est pleine ou non
-    En entrée: grid(list)
-    En sortie: Boolean
+    Function checking if the grid is full - no value == 0
+
+    :param grid: List[List[Piece]], grid we want to check
+    :return: Boolean
     """
     for i in range(len(grid)):
         for j in range(len(grid[0])):
@@ -53,12 +58,12 @@ def full(grid):
     return True
 
 
-def new_piece(grid):
+def new_piece(grid:list[list[Piece]]) -> list[list[Piece]]:
     """
-    Set a new tile in the game at an empty position
+    Set a new tile in the game at an empty position of the grid
 
-    :param grid:
-    :return:
+    :param grid: List[List[Piece]], grid to inspect
+    :return: List[List[Piece]]
     """
     if not full(grid):
         r = random.randint(1, 2)
@@ -72,7 +77,7 @@ def new_piece(grid):
 
 
 class Arcade2048:
-    def __init__(self, player_id):
+    def __init__(self, player_uuid:str):
         #  Create the grid
         self.grid = [[Piece(0, x, y) for x in range(4)] for y in range(4)]
         randomX = random.randint(0, 3)
@@ -85,36 +90,55 @@ class Arcade2048:
         self.score = 0
 
         self.id = None
-        self.player_reference = player_id
+        self.player_reference = player_uuid
 
-    def get_id(self):
+    def set_uuid(self, new_uuid:str):
+        self.id = new_uuid
+
+    def get_id(self) -> int:
         return self.id
 
-    def set_id(self, id):
-        self.id = id
-
-    def get_credential(self):
-        return {'player_uuid':self.player_reference}
-
-    def get_grid(self):
-        grid = [[self.grid[y][x].value for x in range(len(self.grid[0]))] for y in range(len(self.grid))]
-        return grid
-
-    def get_score(self):
+    def get_score(self) -> int:
         return self.score
 
     def get_more_moves(self):
         return more_moves(self.grid)
 
+    def get_credential(self) -> dict:
+        """
+        Return the player uuid stored as player reference
+        :return:
+        """
+        return {'player_uuid':self.player_reference}
 
-    def won(self):
+    def get_grid(self) -> list[list[int]]:
+        """
+        Return the grid used for the game
+        Piece variable are translated into integers for the frontend
+
+        :return: list[list[int]], grid transformed
+        """
+        grid = [[self.grid[y][x].value for x in range(len(self.grid[0]))] for y in range(len(self.grid))]
+        return grid
+
+    def won(self) -> bool:
+        """
+        Check through the whole grid if there is a 2048 piece
+
+        :return: boolean
+        """
         for i in range(len(self.grid)):
             for j in range(len(self.grid[0])):
                 if self.grid[i][j].value == 2048:
                     return True
         return False
 
-    def reset(self):
+    def reset(self) -> tuple[bool, list[list[int]], int] | tuple[bool, Exception]:
+        """
+        Reset the game, clear the grid and reset the score
+
+        :return: (true, grid, new score) | (false, exception)
+        """
         try:
             self.grid = [[Piece(0, x, y) for x in range(4)] for y in range(4)]
             randomX = random.randint(0, 3)
@@ -125,13 +149,25 @@ class Arcade2048:
 
             # reset score
             self.score = 0
-            return (True, self.get_grid(),0)
-        except:
-            return False
+            return True,self.get_grid(),0
+        except Exception as e:
+            return False,e
 
     def move_left(self):
+        """
+        Move the grid of the game to the left
+
+        In the first place, the code copy the current grid to see if the move has an impact on the grid.
+        This part of the code create grid_before_changes and grid_after_changes
+
+        Then the movement to the left is done in grid_after_changes.
+
+        If the two refs are different, then the movement is done, else it is not saved.
+
+        :return: None
+        """
         grid_before_changes, grid_after_changes = [], []
-        # On remplit les listes c1 et c2 avec les valeurs de la grille de base afin de les comparer plus tard
+        # Filling grid_before_changes and grid_after_changes with the initial grid to compare them later
         for i in range(len(self.grid)):
             t1, t2 = [], []
             for j in range(len(self.grid[0])):
@@ -140,47 +176,59 @@ class Arcade2048:
             grid_before_changes.append(t1)
             grid_after_changes.append(t2)
 
-        # Modification de la liste c2
+        # Modification of the grid_after_changes grid
         for k in range(3):
             for i in range(0, len(grid_after_changes)):
                 for j in range(0, len(grid_after_changes[0])):
-                    # Si la case actuelle n'est pas vide
+                    # If the current case grid[i][j] is not empty
                     if grid_after_changes[i][j].value != 0:
-                        # Si cette case n'est pas déjà à gauche sur la grille
+                        # If this tile is not already at the extreme left
                         if grid_after_changes[i][j].abs == 0:
                             continue
-                        # Si la case à gauche est vide
+                        # If the tile to its left is empty
                         elif grid_after_changes[i][j].empty_left(grid_after_changes):
-                            # alors, on déplace les pions
+                            # Current tile is moved to its left
                             grid_after_changes = grid_after_changes[i][j].move_left(grid_after_changes)
-                        # Sinon
+                        # Else
                         else:
-                            # Si la case de gauche a la même valeur que celle actuelle
+                            # If the tile at its left has the same value
                             if grid_after_changes[i][j - 1].value == grid_after_changes[i][j].value:
-                                # Si les deux cases n'ont pas bougé
+                                # If both tile have not already moved during this movement
                                 if not grid_after_changes[i][j - 1].moved and not grid_after_changes[i][j].moved:
-                                    # On augmente le score avant de bouger les cases
+                                    # Score is increased before moving the tile
                                     self.score += grid_after_changes[i][j - 1].value + grid_after_changes[i][j].value
-                                    # La case de gauche prend la valeur de la case actuelle
+                                    # Tile at the left has now the value of the sum of both tile
                                     grid_after_changes[i][j - 1].value += grid_after_changes[i][j].value
-                                    # La case actuelle se vide
+                                    # Current tile is emptied
                                     grid_after_changes[i][j] = Piece(0, j, i)
                                     grid_after_changes[i][j - 1].moved = True
 
-        # Si la grille initiale (c1) et la grille modifiée (c2) sont différentes, le mouvement est vraiment utile alors
-        # on réalise ce mouvement, le c2 étant une sorte de test
+        # If the grid_after_changes contains new movements compared to grid_before_changes, new movements are applied,
+        # elsewhere not need to store grid_after_changes
         if not same_grid(grid_before_changes, grid_after_changes):
             self.grid = []
-            # On remplit les listes c1 et c2 avec les valeurs de la grille de base afin de les comparer plus tard
             for i in range(len(grid_after_changes)):
                 temp = []
                 for j in range(len(grid_after_changes[0])):
                     temp.append(Piece(grid_after_changes[i][j].value, j, i))
                 self.grid.append(temp)
 
+            # Add a new tile to play with
             self.grid = new_piece(self.grid)
 
     def move_right(self):
+        """
+        Move the grid of the game to the right
+
+        In the first place, the code copy the current grid to see if the move has an impact on the grid.
+        This part of the code create grid_before_changes and grid_after_changes
+
+        Then the movement to the right is done in grid_after_changes.
+
+        If the two refs are different, then the movement is done, else it is not saved.
+
+        :return: None
+        """
         c1, c2 = [], []
         for i in range(len(self.grid)):
             t1, t2 = [], []
@@ -224,6 +272,18 @@ class Arcade2048:
             self.grid = new_piece(self.grid)
 
     def move_up(self):
+        """
+        Move the grid of the game to the top
+
+        In the first place, the code copy the current grid to see if the move has an impact on the grid.
+        This part of the code create grid_before_changes and grid_after_changes
+
+        Then the movement to the top is done in grid_after_changes.
+
+        If the two refs are different, then the movement is done, else it is not saved.
+
+        :return: None
+        """
         c1, c2 = [], []
         for i in range(len(self.grid)):
             t1, t2 = [], []
@@ -260,8 +320,19 @@ class Arcade2048:
             self.grid = new_piece(self.grid)
 
     def move_down(self):
+        """
+        Move the grid of the game to the bottom
+
+        In the first place, the code copy the current grid to see if the move has an impact on the grid.
+        This part of the code create grid_before_changes and grid_after_changes
+
+        Then the movement to the bottom is done in grid_after_changes.
+
+        If the two refs are different, then the movement is done, else it is not saved.
+
+        :return: None
+        """
         c1, c2 = [], []
-        # On remplit les listes c1 et c2 avec les valeurs de la grille pour les comparer plus tard
         for i in range(len(self.grid)):
             t1, t2 = [], []
             for j in range(len(self.grid[0])):
