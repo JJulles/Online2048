@@ -1,5 +1,5 @@
 import random
-from pion import Pion
+from piece import Piece
 
 def same_grid(g1, g2):
     """
@@ -66,32 +66,15 @@ def new_piece(grid):
         while grid[y][x].value != 0:
             x, y = random.randint(0, 3), random.randint(0, 3)
         value = 2**r # Can be 2 or 4
-        grid[y][x] = Pion(value,x,y)
+        grid[y][x] = Piece(value, x, y)
 
     return grid
 
-def order_leaderboard(leaderboard_list):
-    """
-    This function order a list of score, based on the following example:
-    l = [("pseudo1",<scoreINT>),("pseudo2",<scoreINT>),("pseudo1",<scoreINT>)]
-
-    This function orders the list by decreasing score, the weakest at the end
-
-    :param leaderboard_list:
-    :return: leaderboard_list_ordered
-    """
-    print(leaderboard_list)
-    leaderboard_list_copy = []
-    for i in range(len(leaderboard_list)):
-        leaderboard_list_copy.append([leaderboard_list[i][0], leaderboard_list[i][1]])
-
-    leaderboard_list_ordered = sorted(leaderboard_list_copy, key=lambda tup: tup[1], reverse=True)
-    return leaderboard_list_ordered
 
 class Arcade2048:
-    def __init__(self):
+    def __init__(self, player_id):
         #  Create the grid
-        self.grid = [[Pion(0,x,y) for x in range(4)] for y in range(4)]
+        self.grid = [[Piece(0, x, y) for x in range(4)] for y in range(4)]
         randomX = random.randint(0, 3)
         randomY = random.randint(0, 3)
 
@@ -101,7 +84,17 @@ class Arcade2048:
         # Init score
         self.score = 0
 
-        self.leaderboard = []
+        self.id = None
+        self.player_reference = player_id
+
+    def get_id(self):
+        return self.id
+
+    def set_id(self, id):
+        self.id = id
+
+    def get_credential(self):
+        return {'player_uuid':self.player_reference}
 
     def get_grid(self):
         grid = [[self.grid[y][x].value for x in range(len(self.grid[0]))] for y in range(len(self.grid))]
@@ -113,20 +106,6 @@ class Arcade2048:
     def get_more_moves(self):
         return more_moves(self.grid)
 
-    def get_leaderboard(self):
-        return self.leaderboard
-
-    def update_leaderboard(self, pseudo, score):
-        try:
-            self.leaderboard.append( [pseudo, score] )
-            self.leaderboard = order_leaderboard(self.leaderboard)
-            if len(self.leaderboard) > 10:
-                self.leaderboard.pop()
-            print("leaderboard: ", self.leaderboard)
-            return True
-        except:
-            return False
-
 
     def won(self):
         for i in range(len(self.grid)):
@@ -137,7 +116,7 @@ class Arcade2048:
 
     def reset(self):
         try:
-            self.grid = [[Pion(0,x,y) for x in range(4)] for y in range(4)]
+            self.grid = [[Piece(0, x, y) for x in range(4)] for y in range(4)]
             randomX = random.randint(0, 3)
             randomY = random.randint(0, 3)
 
@@ -146,7 +125,7 @@ class Arcade2048:
 
             # reset score
             self.score = 0
-            return True
+            return (True, self.get_grid(),0)
         except:
             return False
 
@@ -156,8 +135,8 @@ class Arcade2048:
         for i in range(len(self.grid)):
             t1, t2 = [], []
             for j in range(len(self.grid[0])):
-                t1.append(Pion(self.grid[i][j].value, j, i))
-                t2.append(Pion(self.grid[i][j].value, j, i))
+                t1.append(Piece(self.grid[i][j].value, j, i))
+                t2.append(Piece(self.grid[i][j].value, j, i))
             grid_before_changes.append(t1)
             grid_after_changes.append(t2)
 
@@ -185,7 +164,7 @@ class Arcade2048:
                                     # La case de gauche prend la valeur de la case actuelle
                                     grid_after_changes[i][j - 1].value += grid_after_changes[i][j].value
                                     # La case actuelle se vide
-                                    grid_after_changes[i][j] = Pion(0, j, i)
+                                    grid_after_changes[i][j] = Piece(0, j, i)
                                     grid_after_changes[i][j - 1].moved = True
 
         # Si la grille initiale (c1) et la grille modifiée (c2) sont différentes, le mouvement est vraiment utile alors
@@ -196,7 +175,7 @@ class Arcade2048:
             for i in range(len(grid_after_changes)):
                 temp = []
                 for j in range(len(grid_after_changes[0])):
-                    temp.append(Pion(grid_after_changes[i][j].value, j, i))
+                    temp.append(Piece(grid_after_changes[i][j].value, j, i))
                 self.grid.append(temp)
 
             self.grid = new_piece(self.grid)
@@ -206,8 +185,8 @@ class Arcade2048:
         for i in range(len(self.grid)):
             t1, t2 = [], []
             for j in range(len(self.grid[0])):
-                t1.append(Pion(self.grid[i][j].value, j, i))
-                t2.append(Pion(self.grid[i][j].value, j, i))
+                t1.append(Piece(self.grid[i][j].value, j, i))
+                t2.append(Piece(self.grid[i][j].value, j, i))
             c1.append(t1)
             c2.append(t2)
 
@@ -232,7 +211,7 @@ class Arcade2048:
                                     # On augmente le score avant de bouger les cases
                                     self.score += c2[i][j + 1].value + c2[i][j].value
                                     c2[i][j + 1].value += c2[i][j].value
-                                    c2[i][j] = Pion(0, j, i)
+                                    c2[i][j] = Piece(0, j, i)
                                     c2[i][j + 1].moved = True
 
         if not same_grid(c1, c2):
@@ -240,7 +219,7 @@ class Arcade2048:
             for i in range(len(c2)):
                 temp = []
                 for j in range(len(c2[0])):
-                    temp.append(Pion(c2[i][j].value, j, i))
+                    temp.append(Piece(c2[i][j].value, j, i))
                 self.grid.append(temp)
             self.grid = new_piece(self.grid)
 
@@ -249,8 +228,8 @@ class Arcade2048:
         for i in range(len(self.grid)):
             t1, t2 = [], []
             for j in range(len(self.grid[0])):
-                t1.append(Pion(self.grid[i][j].value, j, i))
-                t2.append(Pion(self.grid[i][j].value, j, i))
+                t1.append(Piece(self.grid[i][j].value, j, i))
+                t2.append(Piece(self.grid[i][j].value, j, i))
             c1.append(t1)
             c2.append(t2)
 
@@ -268,7 +247,7 @@ class Arcade2048:
                                     # On augmente le score avant de bouger les cases
                                     self.score += c2[i - 1][j].value + c2[i][j].value
                                     c2[i - 1][j].value += c2[i][j].value
-                                    c2[i][j] = Pion(0, j, i)
+                                    c2[i][j] = Piece(0, j, i)
                                     c2[i - 1][j].moved = True
 
         if not same_grid(c1, c2):
@@ -276,7 +255,7 @@ class Arcade2048:
             for i in range(len(c2)):
                 temp = []
                 for j in range(len(c2[0])):
-                    temp.append(Pion(c2[i][j].value, j, i))
+                    temp.append(Piece(c2[i][j].value, j, i))
                 self.grid.append(temp)
             self.grid = new_piece(self.grid)
 
@@ -286,8 +265,8 @@ class Arcade2048:
         for i in range(len(self.grid)):
             t1, t2 = [], []
             for j in range(len(self.grid[0])):
-                t1.append(Pion(self.grid[i][j].value, j, i))
-                t2.append(Pion(self.grid[i][j].value, j, i))
+                t1.append(Piece(self.grid[i][j].value, j, i))
+                t2.append(Piece(self.grid[i][j].value, j, i))
             c1.append(t1)
             c2.append(t2)
 
@@ -304,7 +283,7 @@ class Arcade2048:
                                 if not c2[i + 1][j].moved and not c2[i][j].moved:
                                     self.score += c2[i + 1][j].value + c2[i][j].value
                                     c2[i + 1][j].value += c2[i][j].value
-                                    c2[i][j] = Pion(0, j, i)
+                                    c2[i][j] = Piece(0, j, i)
                                     c2[i + 1][j].moved = True
 
         if not same_grid(c1, c2):
@@ -312,7 +291,7 @@ class Arcade2048:
             for i in range(len(c2)):
                 temp = []
                 for j in range(len(c2[0])):
-                    temp.append(Pion(c2[i][j].value, j, i))
+                    temp.append(Piece(c2[i][j].value, j, i))
                 self.grid.append(temp)
 
             self.grid = new_piece(self.grid)
