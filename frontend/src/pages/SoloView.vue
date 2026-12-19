@@ -307,13 +307,13 @@ const handleKeyDown = async (event) => {
 
 async function deleteInst() {
   try {
-    const instance_id = game_id.value;
-    if (!instance_id) {
-      message.value = "Missing game instance ID"
+    const player_uuid_value = player_uuid.value;
+    if (!player_uuid_value) {
+      message.value = "Missing player UUID"
       return
     }
 
-    const response = await fetch(`/api/solo/${encodeURIComponent(instance_id)}/delete_instance`)
+    const response = await fetch(`/api/solo/${encodeURIComponent(player_uuid_value)}/delete_instance`)
     if (!response.ok) {
       throw new Error(`HTTP error ${response.status}`)
     }
