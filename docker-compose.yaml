@@ -1,0 +1,25 @@
+services:
+
+  backend:
+    build:
+      context: ./backend
+    container_name: online2048-backend
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./backend/server:/app/server
+      - ./backend/specs_routes:/app/specs_routes
+    environment:
+      - FLASK_DEBUG=1
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: online2048-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
