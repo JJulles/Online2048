@@ -1,13 +1,21 @@
 summary: Get the score of the current game
 description: Retrieve the score from the game's instance to update it.
+parameters:
+  - in: path
+    name: player_uuid
+    required: true
+    schema:
+      type: string
+    description: The UUID of the player associated with its game
+
 responses:
   200:
     description: Successfully retrieved the score.
     schema:
-      type: array
-      items:
-        type: integer
-        description: The current game's score.
-        example: {'score':1024}
+      type: object
+      properties:
+        score:
+          type: integer
+          description: The current game's score.
   500:
-    description: Internal server error while fetching the leaderboard.
+    description: Internal server error while fetching the score.

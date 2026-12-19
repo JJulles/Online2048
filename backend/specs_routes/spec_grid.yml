@@ -1,5 +1,12 @@
 summary: Get the current game's grid
 description: Retrieves the grid of the game with all values.
+parameters:
+  - in: path
+    name: player_uuid
+    required: true
+    schema:
+      type: string
+    description: The UUID of the player associated with its game
 responses:
   200:
     description: Successfully retrieved the grid array.
@@ -9,18 +16,7 @@ responses:
         type: array
         description: A list of four value representing a row of the grid.
         items:
-          - type: integer
-            description: A value
-            example: 0
-          - type: integer
-            description: A value
-            example: 2
-          - type: integer
-            description: A value
-            example: 4
-          - type: integer
-            description: A value
-            example: 16
+          type: integer
       example:
         - [0, 0, 0, 0]
         - [0, 2048, 2048, 0]
@@ -28,3 +24,9 @@ responses:
         - [0, 0, 0, 0]
   500:
     description: Internal server error while fetching the grid.
+    schema:
+      type: object
+      properties:
+        message:
+          type: string
+          example: false

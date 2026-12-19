@@ -118,35 +118,41 @@ def is_ready():
 @app.route('/api/solo/init', methods=['GET'])
 @swag_from('../specs_routes/spec_init.yml')
 def solo_init():
+    try:
+        # Create a random UUID for the player to access its game
+        player_uuid = str(uuid.uuid4())
 
-    # Create a random UUID for the player to access its game
-    player_uuid = str(uuid.uuid4())
+        # Create a random UUID for the game to protect its instance
+        game_uuid = str(uuid.uuid4())
 
-    # Create a random UUID for the game to protect its instance
-    game_uuid = str(uuid.uuid4())
+        game_inst = Arcade2048(player_uuid)
+        game_inst.set_id(game_uuid)
 
-    game_inst = Arcade2048(player_uuid)
-    game_inst.set_id(game_uuid)
+        add_game_map(game_instance=game_inst, game_id=game_inst.id)
+        add_game_list(game_id=game_inst.id, player_ref=game_inst.player_reference)
 
-    add_game_map(game_instance=game_inst, game_id=game_inst.id)
-    add_game_list(game_id=game_inst.id, player_ref=game_inst.player_reference)
+        game_credential = game_inst.get_credential()
+        return jsonify({'message': 'success', 'grid':game_inst.get_grid(),'score':game_inst.get_score()}|game_credential)
+    except Exception as e:
+        return jsonify({'message': str(e)})
 
-    game_credential = game_inst.get_credential()
-    return jsonify({'message': 'success', 'grid':game_inst.get_grid(),'score':game_inst.get_score()}|game_credential)
-
-@app.route('/api/solo/<instance_id>/delete_instance', methods=['GET'])
+@app.route('/api/solo/<player_uuid>/delete_instance', methods=['DELETE'])
 @swag_from('../specs_routes/spec_delete_instance.yml')
-def solo_delete_instance(instance_id):
-    result = del_game_map(game_id=instance_id)
+def solo_delete_instance(player_uuid):
+    current_instance_id = games_list[player_uuid]
+    result = del_game_map(game_id=current_instance_id)
     return jsonify({'success': result})
 
 @app.route('/api/solo/<player_uuid>/grid', methods=['GET'])
 @swag_from('../specs_routes/spec_grid.yml')
 def get_grid(player_uuid):
-    current_instance_id = games_list[player_uuid]
+    try:
+        current_instance_id = games_list[player_uuid]
 
-    current_game_instance = map_game_instance_id[current_instance_id]
-    return current_game_instance.get_grid()
+        current_game_instance = map_game_instance_id[current_instance_id]
+        return current_game_instance.get_grid()
+    except Exception as e:
+        return jsonify({'message': str(e)})
 
 @app.route('/api/solo/<player_uuid>/score', methods=['GET'])
 @swag_from('../specs_routes/spec_score.yml')
@@ -219,20 +225,22 @@ def solo_move(player_uuid):
 @app.route('/api/solo/save_score', methods=['POST'])
 @swag_from('../specs_routes/spec_save_score.yml')
 def solo_save_score_update_leaderboard():
+    try:
+        data = request.get_json()
 
-    data = request.get_json()
-    pseudo,score = data.get('pseudo'), int(data.get('score'))
+        assert type(data.get("pseudo")) == str, "Invalid pseudo type"
+        assert type(int(data.get("score"))) == int, "Invalid score type"
 
-    first_leaderboard = leaderboard.copy()
+        pseudo,score = data.get('pseudo'), int(data.get('score'))
 
-    add_leaderboard_item([pseudo, score])
-    update_leaderboard()
 
-    second_leaderboard = leaderboard.copy()
+        add_leaderboard_item([pseudo, score])
+        update_leaderboard()
 
-    if first_leaderboard != second_leaderboard:
         return jsonify({'success': True}), 200
-    return jsonify({'success': False}), 400
+
+    except Exception as e:
+        return jsonify({'success': False, 'details':str(e)}), 500
 
 @app.route('/api/solo/leaderboard', methods=['GET'])
 @swag_from('../specs_routes/spec_leaderboard.yml')

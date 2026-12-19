@@ -1,13 +1,26 @@
 summary: Reset the game to play again
 description: Reinitialize the grid, empty the score to have a fresh new game.
+parameters:
+  - in: path
+    name: player_uuid
+    required: true
+    schema:
+      type: string
+    description: The UUID of the player playing
 responses:
   200:
     description: Successfully reset the game.
     schema:
-      type: array
-      items:
-        type: boolean
-        description: Response if the game have successfully been reset.
-        example: {'is_reset':True}
+      type: object
+      properties:
+        is_reset:
+          type: boolean
+          example: true
   500:
     description: Internal server error while resetting the game.
+    schema:
+      type: object
+      properties:
+        is_reset:
+          type: boolean
+          example: false

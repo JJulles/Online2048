@@ -9,15 +9,25 @@ responses:
         type: array
         description: A pair containing the player's pseudo and their score.
         items:
-          - type: string
-            description: Player's pseudo
-            example: "Joueur123"
-          - type: integer
-            description: Player's score
-            example: 2048
+          oneOf:
+            - type: string
+              description: Player's pseudo
+              example: "Joueur123"
+            - type: integer
+              description: Player's score
+              example: 2048
       example:
-        - ["Joueur123", 2048]
-        - ["Alice", 1024]
-        - ["Bob", 512]
+        - ["Alice", 2048]
+        - ["Bob", 1024]
+        - ["Charlie", 512]
   500:
     description: Internal server error while fetching the leaderboard.
+    schema:
+      type: object
+      properties:
+        success:
+          type: string
+          example: false
+        details:
+          type: string
+          example: pass

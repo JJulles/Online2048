@@ -8,6 +8,4 @@ responses:
       items:
         type: string
         description: Message saying `ready`.
-        example: {'message':'ready'}
-  500:
-    description: Internal server error while fetching the leaderboard.
+        example: {'message':'Solo ready'}
