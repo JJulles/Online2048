@@ -1,0 +1,12 @@
+node_modules
+src/assets
+public
+
+.prettierrc.json
+.dockerignore
+Dockerfile
+
+package.json
+package-lock.json
+
+README.md

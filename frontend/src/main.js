@@ -1,12 +1,12 @@
-import './assets/main.css'
-import router from './router/index.js'
-import App from './App.vue'
+import './assets/main.css';
+import router from './router/index.js';
+import App from './App.vue';
 
-import { createApp } from 'vue'
+import { createApp } from 'vue';
 
-const app = createApp(App)
+const app = createApp(App);
 
 // Load plugin
-app.use(router)
+app.use(router);
 
-app.mount('#app')
+app.mount('#app');
