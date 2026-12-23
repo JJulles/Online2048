@@ -1,4 +1,4 @@
-<template>
+<template class="pb-100">
 	<div class="p-4 text-center">
 		<h1 class="md:text-2xl xl:text-4xl font-bold dark:text-white">2048 Solo</h1>
 		<h3 v-if="is_initiated === false" class="md:text-xl font-bold dark:text-white">
@@ -12,8 +12,10 @@
 		</p>
 	</div>
 
-	<div class="flex flex-col-reverse lg:flex-row">
-		<div class="lg:w-1/3 flex flex-col bg-white dark:bg-gray-900">
+	<div
+		class="flex flex-col-reverse lg:flex-row not-dark:bg-[linear-gradient(to_bottom,transparent_0%,white_15%,white_85%,transparent_100%)] dark:bg-[linear-gradient(to_bottom,transparent_0%,var(--color-gray-900)_15%,var(--color-gray-900)_85%,transparent_100%)]"
+	>
+		<div class="lg:w-1/3 flex flex-col">
 			<div
 				class="flex justify-center sm:text-lg md:text-xl lg:text-2xl dark:text-white mt-2 xl:mt-5"
 			>
@@ -113,9 +115,7 @@
 			</div>
 		</div>
 
-		<div
-			class="flex flex-col items-center text-black bg-white dark:bg-gray-900 dark:text-white lg:w-1/3 xl:mt-5"
-		>
+		<div class="flex flex-col items-center text-black dark:text-white lg:w-1/3 xl:mt-5">
 			<span class="sm:text-lg md:text-xl lg:text-2xl">Score</span>
 			<span class="sm:text-lg md:text-xl lg:text-2xl xl:text-3xl xl:mt-5">{{ game_score }}</span>
 		</div>
@@ -213,10 +213,7 @@
 			const data = await response.json();
 
 			// i.e. data={'has_moved': true, 'game_ended':false, 'has_won':true}
-			if (data.game_ended) {
-				game_new_state(data.game_ended, data.has_won);
-			}
-			if (data.has_won) {
+			if (data.game_ended || data.has_won) {
 				game_new_state(data.game_ended, data.has_won);
 			}
 
@@ -227,12 +224,10 @@
 	}
 
 	function game_pause() {
-		window.removeEventListener('keydown', handleKeyDown);
 		is_paused.value = true;
 	}
 
 	function game_resume() {
-		window.addEventListener('keydown', handleKeyDown);
 		is_paused.value = false;
 	}
 
@@ -271,6 +266,7 @@
 	async function update_leaderboard() {
 		const response = await fetch('/api/solo/leaderboard');
 		current_leaderboard.value = await response.json();
+		console.log('new leaderboard: ', current_leaderboard.value);
 	}
 
 	// API /api/solo/game_reset
@@ -287,6 +283,7 @@
 				is_paused.value = false;
 				game_won.value = false;
 				game_lose.value = false;
+				game_continue_after_won.value = false;
 				game_resume();
 			}
 		} catch (error) {
@@ -312,6 +309,12 @@
 		}
 		let response;
 		let result_data;
+
+		if (is_paused.value) {
+			if (event.key !== 'Escape') {
+				return;
+			}
+		}
 
 		switch (event.key) {
 			// --------------
@@ -396,6 +399,7 @@
 			const response = await fetch('/api/solo/ready');
 			const data = await response.json();
 			backend_status.value = data.message;
+			current_leaderboard.value = data.leaderboard;
 		} catch (error) {
 			message.value = 'Erreur de connexion au backend';
 		}

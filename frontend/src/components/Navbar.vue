@@ -12,7 +12,7 @@
 
 			<div>
 				<RouterLink
-					v-for="item in ['Solo', 'Coop', 'About']"
+					v-for="item in ['Solo', 'Coop']"
 					:to="item.toLowerCase()"
 					class="mx-3 hover:dark:bg-gray-900"
 				>

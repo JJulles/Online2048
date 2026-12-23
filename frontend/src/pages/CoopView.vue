@@ -324,6 +324,13 @@
 
 	function onKeydown(event) {
 		const keys = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+
+		if (is_paused.value) {
+			if (event.key !== 'Escape') {
+				return;
+			}
+		}
+
 		if (status.value === 'playing' && keys[event.key]) {
 			event.preventDefault();
 			socket.emit('move', { direction: keys[event.key] });
