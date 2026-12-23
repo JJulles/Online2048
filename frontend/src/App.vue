@@ -1,7 +1,11 @@
 <template>
-	<Navbar />
-	<RouterView />
-	<Footer />
+	<div class="min-h-screen flex flex-col">
+		<Navbar />
+		<main class="flex-1 mb-10">
+			<RouterView />
+		</main>
+		<Footer />
+	</div>
 </template>
 
 <script setup>

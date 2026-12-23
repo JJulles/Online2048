@@ -135,7 +135,7 @@ def is_ready() -> Response:
     Check if the backend can communicate and launch the game
     :return: Response, jsonify of text 'solo ready' as message
     """
-    return jsonify({'message':'Solo ready'})
+    return jsonify({'message':'Solo ready','leaderboard':leaderboard})
 
 @app.route('/api/solo/init', methods=['GET'])
 @swag_from('../specs_routes/spec_init.yml')
