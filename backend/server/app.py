@@ -1,9 +1,13 @@
 import uuid
+
 from flask import Flask, jsonify, request, Response
 from flask_cors import CORS
+from flask_socketio import SocketIO
 from flasgger import Swagger, swag_from
 
 from main import Arcade2048
+from multiplayer import register_multiplayer
+
 
 # instantiate the app
 app = Flask(__name__)
@@ -13,6 +17,9 @@ swagger = Swagger(app)
 
 # enable CORS
 CORS(app, resources={r'/*': {'origins': '*'}})
+
+socketio = SocketIO(app, cors_allowed_origins="*", logger=True, engineio_logger=True)
+register_multiplayer(socketio)
 
 # **** Game list ****
 games_list = {}
@@ -315,4 +322,4 @@ def solo_game_reset(player_uuid:str) -> Response:
     return jsonify({'is_reset': state, 'grid': grid, 'score': score})
 
 if __name__ == '__main__':
-    app.run()
+    socketio.run(app, host='0.0.0.0', port=5001, allow_unsafe_werkzeug=True)
